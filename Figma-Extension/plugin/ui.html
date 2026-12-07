@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;padding:12px;font:12px Inter,system-ui,sans-serif;color:#0f172a;display:flex;flex-direction:column;gap:8px;height:100vh;box-sizing:border-box}
+textarea{flex:1;resize:none;border:1px solid #cbd5e1;border-radius:6px;padding:8px;font:11px ui-monospace,monospace}
+button{height:32px;border:0;border-radius:6px;background:#1037ff;color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+#log{max-height:90px;overflow:auto;white-space:pre-wrap;color:#475569}
+</style></head><body>
+<div>Paste the copied prototype screens, then click Import. <span id="ver" style="color:#94a3b8"></span></div>
+<textarea id="box" placeholder="Paste here (CMD+V)"></textarea>
+<button id="go">Import</button>
+<div id="log"></div>
+<script>
+const box = document.getElementById('box'), go = document.getElementById('go'), log = document.getElementById('log')
+go.onclick = () => {
+  let data; try { data = JSON.parse(box.value) } catch { log.textContent = 'This is not a copied capture. Use Copy all in the extension.'; return }
+  if (data.v !== 1 || !Array.isArray(data.screens)) { log.textContent = 'Unknown format.'; return }
+  go.disabled = true; log.textContent = 'Importing…'
+  parent.postMessage({ pluginMessage: { type: 'import', data } }, '*')
+}
+onmessage = (e) => { const m = e.data.pluginMessage; if (!m) return
+  if (m.type === 'version') document.getElementById('ver').textContent = 'v' + m.text
+  if (m.type === 'progress') log.textContent = m.text
+  if (m.type === 'done') { go.disabled = false; log.textContent = m.text; box.value = '' }
+  if (m.type === 'error') { go.disabled = false; log.textContent = 'Failed: ' + m.text } }
+</script></body></html>

@@ -1,4 +1,5 @@
 Maintainer notes for AI working in THIS repo (the Storybook). The designers' prototype instructions are in starter/CLAUDE.md and public/PRODUCT-GUIDE.md.
+- HOT DS Figma file: https://www.figma.com/design/NH9zVKuqGYXraKuomW7niY/HOT-Design-System?node-id=103-16&t=GvcT4gRzXqI7yhhE-1
 - `npm run storybook` runs it; run `npm run build-storybook` before pushing (it also runs `npm run agent-docs`).
 - `npm run agent-docs` regenerates public/COMPONENTS.md, public/docs/, public/ICONS.md and refreshes starter/ (copies components, patterns, icons, tokens, pages/SharedInboxes, pages/HomePage; no stories or mdx). Never hand-edit starter/src except starter/src/App.tsx; starter/CLAUDE.md and starter/package.json are hand-maintained.
 - public/PRODUCT-GUIDE.md is hand-written, AI-facing: add a PLAYBOOK line whenever a designer request needed a decision it did not make. Keep it terse.

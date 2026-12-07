@@ -1,7 +1,7 @@
 # ConversationList
 `import { ConversationList } from './patterns/ConversationList'`
 - `title`: string — The name of the view the list belongs to, for example "Unassigned".
-- `icon?`: "search" | "send" | "document" | "link" | "note" | "status" | "switch" | "timer" | "text" | "account" | "add"… (default collapseview) — The icon before the title.
+- `icon?`: "search" | "send" | "document" | "link" | "note" | "status" | "switch" | "timer" | "toggle" | "text" | "accou… (default collapseview) — The icon before the title.
 - `subtitle?`: string (default All Conversations) — The label next to the select-all checkbox, under the title.
 - `channel`: "email" | "slack" | "sms" | "voice" | "whatsapp" | "chat" — The channel of the inbox.
 - `conversations`: ConversationListItem[] — The conversations, newest first.

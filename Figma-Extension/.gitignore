@@ -1,0 +1,5 @@
+node_modules/
+extension/dist/
+# scratch dumps of Figma clipboard data (can hold signed URLs)
+samples/
+.DS_Store

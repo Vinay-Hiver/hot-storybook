@@ -1,0 +1,10 @@
+{
+  "name": "HOT Prototype Import",
+  "id": "hot-prototype-import-0001",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}

@@ -86,7 +86,7 @@
   align-items: center;
   gap: var(--spacing2);
   min-width: 0;
-  padding: 15px var(--spacing5) var(--spacing3); /* 49px tall in Figma */
+  padding: calc(var(--spacing4) - 1px) var(--spacing5) var(--spacing3); /* 16px under the 1px section line, 49px tall in Figma */
   border: 0;
   background: transparent;
   color: inherit;
@@ -137,12 +137,12 @@
 /* Tags wrap onto more lines instead of being cut off at the panel edge (top fields are otherwise one 36px line) */
 .hot-rp-top .hot-rp-field--tags { height: auto; align-items: flex-start; }
 .hot-rp-top .hot-rp-field--tags .hot-rp-field__label { min-height: var(--spacing9); }
-.hot-rp-top .hot-rp-field--tags .hot-rp-field__value { height: auto; flex-wrap: wrap; row-gap: var(--spacing1); padding: 7px var(--spacing15); overflow: visible; }
+.hot-rp-top .hot-rp-field--tags .hot-rp-field__value { height: auto; flex-wrap: wrap; row-gap: var(--spacing1); padding: var(--spacing15); overflow: visible; }
 /* Tags: the "Add" chip is a plain button around a Tag */
 .hot-rp-tags__add { padding: 0; border: 0; background: transparent; cursor: pointer; }
 
 /* A value row that holds chips (22px tall) is 36px tall, as in Figma. */
-.hot-rp-field__value:has(.hot-tag) { padding-block: 7px; }
+.hot-rp-field__value:has(.hot-tag) { padding-block: var(--spacing15); } /* the 36px min-height keeps single-row chips 36px tall */
 
 /* Activity & Notes (Figma: 88px note area, then days with a divider and a list) */
 .hot-rp-activity { display: flex; flex-direction: column; }

@@ -4,7 +4,7 @@
 - `helperText?`: ReactNode — Small text below the field.
 - `error?`: boolean — Shows the error border and red helper text.
 - `success?`: boolean — Turns the helper text green with a tick before it.
-- `helperIcon?`: "search" | "send" | "document" | "link" | "note" | "status" | "switch" | "timer" | "text" | "account" | "add"… — A 16px icon before the helper text, by name from the HOT icon set (for example info).
+- `helperIcon?`: "search" | "send" | "document" | "link" | "note" | "status" | "switch" | "timer" | "toggle" | "text" | "accou… — A 16px icon before the helper text, by name from the HOT icon set (for example info).
 - `size?`: "sm" | "md" (default md) — sm = 32px, md = 40px tall.
 - `prefix?`: ReactNode — Content before the text, such as a 14px <Icon> or a fixed string like "https://".
 - `search?`: boolean — Makes it a search field: a 16px search icon before the text and type="search".

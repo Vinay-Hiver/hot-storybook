@@ -94,7 +94,7 @@
 .hot-conv-sidebar__views-wrap[data-open='true'] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 250ms ease-in-out, visibility 0s; }
 .hot-conv-sidebar__views-wrap > .hot-conv-sidebar__views { min-height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .hot-conv-sidebar__views-wrap, .hot-conv-sidebar__chevron { transition: none; } }
-.hot-conv-sidebar__views { position: relative; list-style: none; margin: 0; padding: 0 0 0 34px; }
+.hot-conv-sidebar__views { position: relative; list-style: none; margin: 0; padding: 0 0 0 calc(var(--spacing8) + var(--spacing05)); } /* 34px: the indent as drawn in Figma, built from tokens */
 .hot-conv-sidebar__views::before { content: ''; position: absolute; left: var(--spacing4); top: 0; height: calc(100% - 14px); width: 1px; background: var(--slateBorderLight); }
 .hot-conv-sidebar__view {
   position: relative; /* with overflow hidden, keeps the press ripple inside the row */

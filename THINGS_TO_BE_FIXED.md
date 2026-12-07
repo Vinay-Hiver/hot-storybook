@@ -154,3 +154,13 @@ Only things that need action: something is built but needs another look, a decis
 - Bulk actions panel: Mark as unread, Assign to, Change status and Manage tags do nothing yet (Merge and Add to ticket were left out on purpose).
 - Status tabs: the sample conversations are all open, so the Closed tab is empty; no sample has `pending` or `closed`.
 - Tags, favourite views and tag edits live in the page's state and reset on reload.
+
+## Figma import: where the page and the DS Figma components disagree
+
+Found while testing the Figma plugin (`Figma-Extension/`). These stay plain frames in the import until one side is fixed.
+
+- [ ] **Textarea:** the page field is 80px tall (106px with its label); the Figma Textarea field is 128px (154px) and cannot be made shorter. Decide which is right.
+- [ ] **Tag height:** the page tag is 20px tall; the Figma Tag is 18px. The import keeps the DS Tag (within 2px), so tags sit 2px shorter than the page.
+- [ ] **Tag colours:** the page has seven colours (violet, purple, orange have no Figma tone); the Figma Tag has Neutral, Info, Success, Warning and Error only. Those three stay plain frames.
+- [ ] **Avatar:** the page has coloured and large (32px) avatars; Figma has Default (24px) and Small only. Those stay plain frames.
+- [ ] **Line height `body/sm/medium`:** 18px on the page, 19px in Figma (4 labels).

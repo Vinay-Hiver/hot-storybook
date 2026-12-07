@@ -1,0 +1,15 @@
+{
+  "name": "figma-extension-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dev tools for the Figma capture extension (clipboard decoding). The extension itself is in ./extension.",
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "harfbuzzjs": "^1.6.4",
+    "kiwi-schema": "^0.5.0",
+    "opentype.js": "^2.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^4.5.15"
+  }
+}
