@@ -6,16 +6,16 @@ const num = (v) => parseFloat(v) || 0
 const r2 = (v) => Math.round(v * 100) / 100
 // Which elements are DS components (names match plugin/src/data.mjs). Radio, Checkbox, Modal, Dropdown and the Tabs bar stay plain frames: their content is free-form, so only the parts that have a Figma
 // component are swapped (a Tab, a Button, an Input...). An element the Figma component cannot show faithfully (a Tag with an icon, a violet tag, a large Avatar) stays plain too.
-const TAG_NO_TONE = /hot-tag--(violet|purple|orange)\b/, AVATAR_COLOURED = /hot-avatar--(lightBlue|red|orange|yellow|green|purple|violet|grey|large)\b/
+const TAG_NO_TONE = /hot-tag--(violet|purple|orange)\b/, AVATAR_LARGE = /hot-avatar--large\b/
 function dsInfo(el) {
   const c = el.classList, cls = el.className
   if (c.contains('hot-btn')) return { name: 'Button' }
-  if (c.contains('hot-field')) return { name: c.contains('hot-field--textarea') ? 'Textarea' : 'Input' }
+  if (c.contains('hot-field') && !c.contains('hot-field--tags')) return { name: c.contains('hot-field--textarea') ? 'Textarea' : 'Input' }
   if (c.contains('hot-tab')) return { name: el.closest('.hot-tabs--filled') ? 'TabFilled' : 'TabOutlined' }
   if (c.contains('hot-switch__track')) return { name: 'Switch', src: el.closest('.hot-switch') }
   if (c.contains('hot-tooltip')) return { name: 'Tooltip' }
   if (c.contains('hot-tag') && !TAG_NO_TONE.test(cls) && !el.querySelector('.hot-tag__icon')) return { name: 'Tag' }
-  if (c.contains('hot-avatar') && !AVATAR_COLOURED.test(cls)) return { name: 'Avatar' }
+  if (c.contains('hot-avatar') && !AVATAR_LARGE.test(cls)) return { name: 'Avatar' }
   return null
 }
 function dsMods(el, info) {
@@ -69,7 +69,10 @@ export function captureJson(root = document.body, name, size = { w: 1440, h: 900
     const fs = num(cs.fontSize), lhDom = cs.lineHeight === 'normal' ? Math.round(fs * 1.21) : num(cs.lineHeight), weight = snapWeight(parseInt(cs.fontWeight) || 400)
     const style = css.textStyle(fs, lhDom, weight), lh = style ? tokens.styles[style].lineHeight.value : lhDom
     const y = first.top - (lhDom - first.height) / 2 + (lhDom - lh) / 2
-    out.push({ t: 'text', x: r2(minLeft - org.left), y: r2(y - org.top), w: r2(maxRight - minLeft), lines: ls, style, size: fs, lh, lhDom, ls: cs.letterSpacing === 'normal' ? 0 : num(cs.letterSpacing), deco: cs.textDecorationLine === 'none' ? '' : cs.textDecorationLine, weight, color: colExact(parseColor(cs.color), 'Text'), align: ls.length > 1 ? ({ center: 'center', right: 'right', end: 'right' }[cs.textAlign] ?? 'left') : 'left' })
+    const box = tn.parentElement?.getBoundingClientRect()
+    const clipW = box ? Math.max(1, box.width - num(cs.paddingLeft) - num(cs.paddingRight) - num(cs.borderLeftWidth) - num(cs.borderRightWidth)) : Infinity
+    const truncate = ls.length === 1 && cs.textOverflow === 'ellipsis' && cs.whiteSpace === 'nowrap' && (cs.overflowX === 'hidden' || cs.overflow === 'hidden') && maxRight - minLeft > clipW + 0.5
+    out.push({ t: 'text', x: r2(minLeft - org.left), y: r2(y - org.top), w: r2(truncate ? clipW : maxRight - minLeft), ...(truncate ? { truncate: true } : {}), lines: ls, style, size: fs, lh, lhDom, ls: cs.letterSpacing === 'normal' ? 0 : num(cs.letterSpacing), deco: cs.textDecorationLine === 'none' ? '' : cs.textDecorationLine, weight, color: colExact(parseColor(cs.color), 'Text'), align: ls.length > 1 ? ({ center: 'center', right: 'right', end: 'right' }[cs.textAlign] ?? 'left') : 'left' })
     texts.push({ role, s: ls.join(' ') })
   }
 
@@ -88,10 +91,11 @@ export function captureJson(root = document.body, name, size = { w: 1440, h: 900
   const ALIGN = { 'flex-start': 'MIN', start: 'MIN', normal: 'MIN', stretch: 'MIN', baseline: 'MIN', center: 'CENTER', 'flex-end': 'MAX', end: 'MAX' }
   function layoutOf(el, cs) {
     if (cs.display !== 'flex' && cs.display !== 'inline-flex') return null
-    if (cs.flexWrap !== 'nowrap' || !JUST[cs.justifyContent] || !ALIGN[cs.alignItems]) return null
+    if (!JUST[cs.justifyContent] || !ALIGN[cs.alignItems]) return null
     const row = cs.flexDirection === 'row'
     if (!row && cs.flexDirection !== 'column') return null
-    return { dir: row ? 'H' : 'V', gap: num(row ? cs.columnGap : cs.rowGap), pad: [num(cs.paddingTop), num(cs.paddingRight), num(cs.paddingBottom), num(cs.paddingLeft)], main: JUST[cs.justifyContent], cross: ALIGN[cs.alignItems], stretch: cs.alignItems === 'stretch' || cs.alignItems === 'normal' }
+    if (cs.flexWrap !== 'nowrap' && !(row && cs.flexWrap === 'wrap')) return null
+    return { dir: row ? 'H' : 'V', wrap: cs.flexWrap === 'wrap', gap: num(row ? cs.columnGap : cs.rowGap), crossGap: num(cs.rowGap), pad: [num(cs.paddingTop), num(cs.paddingRight), num(cs.paddingBottom), num(cs.paddingLeft)], main: JUST[cs.justifyContent], cross: ALIGN[cs.alignItems], stretch: cs.alignItems === 'stretch' || cs.alignItems === 'normal' }
   }
   // Per-child hint (read from the child's own element): grows, stretches across, or is taken out of the flow.
   function itemOf(el, parentCs) {
@@ -105,17 +109,20 @@ export function captureJson(root = document.body, name, size = { w: 1440, h: 900
   function walk(el, out, org, ctx) {
     if (!(el instanceof Element) || /^(SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE)$/.test(el.tagName)) return
     const cs = getComputedStyle(el)
-    if (cs.display === 'none') return
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return
     const r = el.getBoundingClientRect()
     if (cs.display !== 'contents' && r.width <= 1 && r.height <= 1) return
+    if ((cs.overflowX === 'hidden' || cs.overflowY === 'hidden') && (r.width < 1 || r.height < 1)) return
     const isSvg = el instanceof SVGElement
     if (isSvg && el.tagName.toLowerCase() !== 'svg') return
     const children = () => { for (const n of el.childNodes) n.nodeType === 3 ? textNode(n, cs, org, out, ctx.texts, role(el)) : walk(n, out, org, { ...ctx, parentCs: null }) }
     const role = (e) => [...e.classList].map((c) => c.split('__')[1]).find(Boolean) ?? ''
 
     if (isSvg) {
-      const paths = [...el.querySelectorAll('path,rect,circle,ellipse,line')].map(geomSig).join('|'), color = parseColor(cs.color)
-      out.push({ t: 'icon', x: r2(r.left - org.left), y: r2(r.top - org.top), w: r2(r.width), h: r2(r.height), sig: paths, svg: el.outerHTML.replace(/currentColor/g, `rgb(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)})`) })
+      const rawSvg = el.outerHTML, paths = [...el.querySelectorAll('path,rect,circle,ellipse,line')].map(geomSig).join('|'), color = parseColor(cs.color)
+      const item = { t: 'icon', x: r2(r.left - org.left), y: r2(r.top - org.top), w: r2(r.width), h: r2(r.height), sig: paths, svg: rawSvg.replace(/currentColor/g, `rgb(${Math.round(color.r * 255)},${Math.round(color.g * 255)},${Math.round(color.b * 255)})`) }
+      if (rawSvg.includes('currentColor')) item.color = colExact(color, 'Icons')
+      out.push(item)
       return
     }
     const bg = parseColor(cs.backgroundColor), hasBg = bg.a > 0
@@ -130,12 +137,14 @@ export function captureJson(root = document.body, name, size = { w: 1440, h: 900
     const component = [...el.classList].some((c) => c.startsWith('hot-') && !c.includes('__') && !c.includes('--'))
     const styled = hasBg || hasBorder || fx.length || (clip && hasRadius) || opacity < 1
     const info = ctx.inDs ? null : dsInfo(el)
-    const make = info || formEl || styled || (component && el.children.length > 0)
+    const lay = !info && !formEl ? layoutOf(el, cs) : null
+    const realKids = lay ? [...el.childNodes].filter((n) => (n.nodeType === 1 && getComputedStyle(n).display !== 'none') || (n.nodeType === 3 && n.textContent.trim())).length : 0
+    const make = info || formEl || styled || (component && el.children.length > 0) || (lay && (realKids > 1 || lay.pad.some((p) => p > 0)))
     if (!make) return children()
     const bside = ['borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor'][['t', 'r', 'b', 'l'].findIndex((k) => bw[k] > 0)]
     const uniform = hasBorder && bw.t === bw.r && bw.r === bw.b && bw.b === bw.l
     const kids = [], f = { t: 'frame', name: [...el.classList].find((k) => k.startsWith('hot-')) ?? el.tagName.toLowerCase(), x: r2(r.left - org.left), y: r2(r.top - org.top), w: r2(r.width), h: r2(r.height), fill: hasBg ? colExact(bg, 'Surface') : null, stroke: hasBorder ? colExact(parseColor(cs[bside]), 'Border') : null, sw: uniform ? bw.t : Math.max(bw.t, bw.r, bw.b, bw.l), sides: hasBorder && !uniform ? bw : null, radius: radii.every((v) => v === radii[0]) ? radii[0] : radii, clip, opacity: isNaN(opacity) ? 1 : opacity, fx, kids }
-    if (!info && !formEl) { const lay = layoutOf(el, cs); if (lay) f.lay = lay }
+    if (lay) f.lay = lay
     if (ctx.parentCs) { const it = itemOf(el, ctx.parentCs); if (it.abs || it.grow || it.stretch) f.item = it }
     out.push(f)
     const here = { left: r.left, top: r.top }, dctx = info ? { texts: [], inDs: true } : ctx
@@ -147,6 +156,7 @@ export function captureJson(root = document.body, name, size = { w: 1440, h: 900
       const tx = dctx.texts.length
       if (info.name === 'Button' && icons.length) { if (!tx) mods.push('only'); else mods.push(icons[0].x < r.width / 2 ? 'left' : 'right') }
       f.ds = { name: info.name, mods, texts: dctx.texts }
+      if (info.name === 'Avatar') f.ds.color = colExact(parseColor(cs.color), 'Text')
     }
   }
 

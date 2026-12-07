@@ -51,6 +51,9 @@ async function applyLayout(f, n) {
   const H = L.dir === 'H', [pt, pr, pb, pl] = L.pad
   f.layoutMode = H ? 'HORIZONTAL' : 'VERTICAL'
   f.primaryAxisSizingMode = 'FIXED'; f.counterAxisSizingMode = 'FIXED'
+  // Setting layoutMode shrinks f to hug its children before FIXED takes effect; restore the captured size before laying out kids.
+  f.resize(Math.max(n.w, 0.01), Math.max(n.h, 0.01))
+  if (L.wrap && H) { f.layoutWrap = 'WRAP'; f.counterAxisSpacing = L.crossGap }
   f.itemSpacing = L.main === 'SPACE_BETWEEN' ? 0 : L.gap
   f.paddingTop = pt; f.paddingRight = pr; f.paddingBottom = pb; f.paddingLeft = pl
   f.primaryAxisAlignItems = L.main; f.counterAxisAlignItems = L.cross
@@ -59,20 +62,33 @@ async function applyLayout(f, n) {
     const it = n.kids[i].item || {}
     if (it.abs) { k.layoutPositioning = 'ABSOLUTE'; return }
     if (it.grow) k.layoutGrow = 1
-    if (it.stretch && Math.abs((H ? was[i].h : was[i].w) - innerCross) <= 1 && k.type !== 'TEXT') k.layoutAlign = 'STRETCH'
+    if (it.stretch && Math.abs((H ? was[i].h : was[i].w) - innerCross) <= 3 && k.type !== 'TEXT') k.layoutAlign = 'STRETCH'
   })
-  const moved = kids.some((k, i) => {
+  const moved = Math.abs(f.width - n.w) > 3 || Math.abs(f.height - n.h) > 3 || kids.some((k, i) => {
     if (n.kids[i].item && n.kids[i].item.abs) return false
     return Math.abs(k.x - was[i].x) > 3 || Math.abs(k.y - was[i].y) > 3 || Math.abs(k.width - was[i].w) > 3 || Math.abs(k.height - was[i].h) > 3
   })
   if (moved) {
+    if (L.wrap && H) f.layoutWrap = 'NO_WRAP'
     f.layoutMode = 'NONE'
+    f.resize(Math.max(n.w, 0.01), Math.max(n.h, 0.01))
     kids.forEach((k, i) => { k.layoutPositioning = 'AUTO'; k.layoutGrow = 0; k.layoutAlign = 'INHERIT'; k.x = was[i].x; k.y = was[i].y; if (Math.abs(k.width - was[i].w) > 0.01 || Math.abs(k.height - was[i].h) > 0.01) k.resize(Math.max(was[i].w, 0.01), Math.max(was[i].h, 0.01)) })
     log.layoutsSkipped++
     return
   }
   if (L.main !== 'SPACE_BETWEEN') await bindSpace(f, 'itemSpacing', L.gap)
+  if (L.wrap && H) await bindSpace(f, 'counterAxisSpacing', L.crossGap)
   for (const [prop, px] of [['paddingTop', pt], ['paddingRight', pr], ['paddingBottom', pb], ['paddingLeft', pl]]) await bindSpace(f, prop, px)
+  // If a non-stretched, non-space-between flex wrapper matches its DS children closely, hug along the primary axis so minor font-width diffs (e.g. 1-2px on Buttons) don't leave trailing space.
+  if (L.main !== 'SPACE_BETWEEN' && !L.wrap && !(n.item && n.item.grow) && !kids.some((k) => k.layoutGrow === 1)) {
+    const targetPrimary = H ? n.w : n.h
+    f.primaryAxisSizingMode = 'AUTO'
+    const hugged = H ? f.width : f.height
+    if (Math.abs(hugged - targetPrimary) > 4) {
+      f.primaryAxisSizingMode = 'FIXED'
+      f.resize(Math.max(n.w, 0.01), Math.max(n.h, 0.01))
+    }
+  }
   log.layouts++
 }
 
@@ -122,7 +138,10 @@ async function buildText(n, parent) {
   t.name = n.lines.join(' ').slice(0, 40)
   const setStyle = async () => { if (style) { await t.setTextStyleIdAsync(style.id); log.styles++ } }
   t.x = n.x; t.y = n.y
-  if (n.lines.length === 1) { t.characters = n.lines[0]; t.textAutoResize = 'WIDTH_AND_HEIGHT' }
+  if (n.truncate) {
+    t.characters = n.lines[0]; t.textAutoResize = 'NONE'; t.resize(Math.max(n.w, 1), Math.max(n.lh, 1))
+    try { t.textTruncation = 'ENDING' } catch (e) {}
+  } else if (n.lines.length === 1) { t.characters = n.lines[0]; t.textAutoResize = 'WIDTH_AND_HEIGHT' }
   else {
     // Wrap like the page: fixed width; if Figma breaks differently, use the page's own line breaks.
     t.characters = n.lines.join(' '); t.textAutoResize = 'HEIGHT'; t.resize(Math.ceil(n.w) + 2, t.height)
@@ -246,6 +265,7 @@ async function tryDs(n, parent) {
   const inst = main.createInstance()
   parent.appendChild(inst); inst.x = n.x; inst.y = n.y; inst.name = n.name
   if (reg.stretch && Math.abs(inst.width - n.w) > 1) inst.resize(n.w, reg.stretchH ? n.h : inst.height)
+  else if (d.name === 'Button' && n.w - inst.width > 12) inst.resize(n.w, inst.height)
   else if (reg.stretchH && Math.abs(inst.height - n.h) > 1) inst.resize(inst.width, n.h)
   await setTexts(inst, dd, d.name)
   if (reg.fieldH) {
@@ -255,10 +275,19 @@ async function tryDs(n, parent) {
     if (Math.abs(inst.height - n.h) > 2) { log.notes.add(`${d.name}: height ${Math.round(inst.height)}px vs ${Math.round(n.h)}px on the page, drawn as plain frames`); inst.remove(); return null }
   }
   if (reg.fitW && Math.abs(inst.width - n.w) > reg.fitW) { log.notes.add(`${d.name}: width ${Math.round(inst.width)}px vs ${Math.round(n.w)}px on the page, drawn as plain frames`); inst.remove(); return null }
+  if (d.name === 'Avatar') {
+    if (n.fill && (Math.abs(n.fill.r - 119 / 255) > 0.01 || Math.abs(n.fill.g - 173 / 255) > 0.01 || Math.abs(n.fill.b - 217 / 255) > 0.01)) inst.fills = [await paint(n.fill)]
+    if (d.color && (Math.abs(d.color.r - 1) > 0.01 || Math.abs(d.color.g - 1) > 0.01 || Math.abs(d.color.b - 1) > 0.01)) {
+      const p = await paint(d.color)
+      for (const t of inst.findAllWithCriteria({ types: ['TEXT'] })) t.fills = [p]
+    }
+  }
   for (const ic of await swapIcons(inst, dd)) await buildIcon({ ...ic, x: ic.x + n.x, y: ic.y + n.y }, parent)
   log.comps++
   return inst
 }
+
+const isDefaultIconColor = (c) => Math.abs(c.r - 0x33 / 255) < 0.01 && Math.abs(c.g - 0x41 / 255) < 0.01 && Math.abs(c.b - 0x55 / 255) < 0.01
 
 async function buildIcon(n, parent) {
   const names = DATA.icons[n.sig] || [], want = `Size=${Math.round(n.w)}px`
@@ -266,7 +295,18 @@ async function buildIcon(n, parent) {
   const imp = name && (await importSet('Icon'))
   if (imp && imp.set) {
     const main = imp.node.children.find((c) => c.name === name)
-    if (main) { const inst = main.createInstance(); parent.appendChild(inst); inst.x = n.x; inst.y = n.y; inst.name = name; log.icons++; return inst }
+    if (main) {
+      const inst = main.createInstance(); parent.appendChild(inst); inst.x = n.x; inst.y = n.y; inst.name = name; log.icons++
+      if (n.color && !isDefaultIconColor(n.color)) {
+        const p = await paint(n.color)
+        for (const v of inst.findAllWithCriteria({ types: ['VECTOR', 'BOOLEAN_OPERATION', 'LINE', 'ELLIPSE', 'RECTANGLE', 'POLYGON', 'STAR'] })) {
+          if (!v.visible) continue
+          if (v.strokes.length) v.strokes = [p]
+          if (v.fills.length) v.fills = [p]
+        }
+      }
+      return inst
+    }
   }
   const s = figma.createNodeFromSvg(n.svg); parent.appendChild(s); s.x = n.x; s.y = n.y; s.name = 'Icon'; log.svgIcons++
   return s

@@ -1,9 +1,19 @@
 {
   "manifest_version": 3,
   "name": "HOT Prototype to Figma",
-  "version": "0.5.0",
+  "version": "0.5.4",
   "description": "Click the icon on a HOT prototype to add its screens, then copy them all for the HOT Prototype Import Figma plugin.",
-  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage", "debugger"],
-  "action": { "default_title": "Open the To Figma panel" },
-  "background": { "service_worker": "background.js" }
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "debugger"
+  ],
+  "action": {
+    "default_title": "Open the To Figma panel"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
 }

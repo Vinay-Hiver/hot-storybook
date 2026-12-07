@@ -9,8 +9,10 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
+    "prestorybook": "node scripts/sync-figma-extension.mjs",
     "build-storybook": "storybook build",
-    "agent-docs": "node scripts/generate-agent-docs.mjs && node scripts/sync-starter.mjs",
+    "agent-docs": "node scripts/generate-agent-docs.mjs && node scripts/sync-starter.mjs && node scripts/sync-figma-extension.mjs",
+    "sync-extension": "node scripts/sync-figma-extension.mjs",
     "prebuild-storybook": "npm run agent-docs"
   },
   "dependencies": {

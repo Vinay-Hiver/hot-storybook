@@ -106,7 +106,6 @@ export function HomePage({ data = homeData, onNavChange }: { data?: HomeData; /*
     return base.map((sec) => (sec.title === 'Shared Inbox' ? { ...sec, items: sharedInboxItems(inboxes, favEdits).map((it) => ({ ...it, defaultExpanded: it.id === (first && keyOf(first)) })) } : sec))
   }, [inboxes, first, favEdits])
 
-  const inboxOf = (id: string) => inboxes.find((i) => keyOf(i) === id)
   // The inbox a view id belongs to (the longest matching id wins, so `email-2` beats `email`).
   const inboxOfView = (viewId: string) => [...inboxes].sort((a, b) => keyOf(b).length - keyOf(a).length).find((i) => viewId.startsWith(`${keyOf(i)}-`))
   // Going to a view selects the first conversation in it (Tags and All Views show no list).
