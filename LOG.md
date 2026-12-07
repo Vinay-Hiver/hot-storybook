@@ -266,3 +266,6 @@ Built on this day (per the notes) and committed on 17-Oct:
 
 ## Right panel: long values end in an ellipsis
 - Plain values in the right panel stay on one line and end in "..." instead of wrapping or being cut; hover shows the full text. Tags still wrap. `RightPanel.css`, `sampleData.tsx`, RightPanel Docs, PRODUCT-GUIDE.
+
+## Icons re-synced from the DS file (07-Dec)
+- **Built:** `account2` (14px, 16px) and `coassignee` at 16px (it had only 14px), read from the HOT Design System file. The DS file has no 24px Account-2; the icon falls back to the 16px drawing at 24. Nothing else in the DS file was new. `tokens/icons-raw/all.json`, `iconData.ts`, ICONS.md and starter/ refreshed.

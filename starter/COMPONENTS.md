@@ -67,7 +67,7 @@ SubNav | patterns/SubNav |
 TagsField | patterns/RightPanel | The Tags field: the conversation's tags (each removable) and an "Add" chip.
 TagsSidebar | patterns/TagsSidebar | The list of tags of an inbox.
 
-ICONS: 201 names in ICONS.md (read only to pick one). `<Icon name="mailbox" size={16} />` from './icons'.
+ICONS: 202 names in ICONS.md (read only to pick one). `<Icon name="mailbox" size={16} />` from './icons'.
 
 COLOUR TOKENS: var(--<family><Role><Variant>), e.g. var(--slateTextBody). Roles: Text, Surface, Border, Icons.
 slate: Text[Title/Body/Subtle/Caption/Disabled] Surface[White/Subtle/Subtle100Hover/Slate150/Subtle200/Subtle300/Default/Dark500/Dark600/Darkest/Disabled] Border[Default/Dark/Light/Mild] Icons[Active/Subtle/Disabled]
