@@ -48,7 +48,7 @@
 .hot-rp-select:is(:hover, :focus-visible, [aria-expanded='true']) .hot-rp-select__chevron { display: inline-flex; }
 
 /* Top section. Its rows are 32px with 4px between them, like the rows in every other section. */
-.hot-rp-top { display: flex; flex-direction: column; gap: var(--spacing4); padding: var(--spacing5); }
+.hot-rp-top { display: flex; flex-direction: column; gap: var(--spacing4); padding: var(--spacing4); }
 .hot-rp-top .hot-rp-fields { gap: var(--spacing1); }
 .hot-rp-top .hot-rp-field { min-height: var(--spacing8); }
 /* The select (Assignee, Status) fills the 32px row. */
@@ -89,7 +89,7 @@
   align-items: center;
   gap: var(--spacing2); /* icon to title, the same as icon to label in the rows below */
   min-width: 0;
-  padding: calc(var(--spacing4) - 1px) var(--spacing5) var(--spacing3); /* 16px under the 1px section line, 49px tall in Figma */
+  padding: var(--spacing3) var(--spacing4); /* 12px above and below the 22px icon box: the header is 46px tall */
   border: 0;
   background: transparent;
   color: inherit;
@@ -108,8 +108,8 @@
 /* Open or closed, a section turns light grey on hover and the drag handle takes the place of its icon. The handle is the only part that starts a drag. */
 .hot-rp-section__grip {
   position: absolute;
-  left: var(--spacing5); /* the same box as the section icon: it replaces the icon on hover */
-  top: calc(var(--spacing4) - 1px);
+  left: var(--spacing4); /* the same box as the section icon: it replaces the icon on hover */
+  top: var(--spacing3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +139,7 @@
 .hot-rp-section__wrap { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 250ms ease-in-out, visibility 0s linear 250ms; }
 .hot-rp-section__wrap[data-open='true'] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 250ms ease-in-out, visibility 0s; }
 .hot-rp-section__body { min-height: 0; overflow: hidden; }
-.hot-rp-section__inner { padding: 0 var(--spacing5) var(--spacing4); } /* the padding lives inside, so it slides with the rest */
+.hot-rp-section__inner { padding: 0 var(--spacing4) var(--spacing4); } /* the padding lives inside, so it slides with the rest */
 @media (prefers-reduced-motion: reduce) { .hot-rp-section__wrap, .hot-rp-section__chevron, .hot-rp-section__icon, .hot-rp-section__grip { transition: none; } }
 
 /* Tags wrap onto more lines instead of being cut off at the panel edge (top fields are otherwise one 32px line) */
