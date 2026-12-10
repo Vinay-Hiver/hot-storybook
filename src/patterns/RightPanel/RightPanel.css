@@ -16,14 +16,14 @@
 .hot-right-panel::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; z-index: 5; width: 1px; background: var(--slateBorderLight); pointer-events: none; }
 
 /* Fields: an icon and label on the left (110px), the value on the right */
-.hot-rp-fields { display: flex; flex-direction: column; }
-/* Top aligned: when a value grows onto more lines, the label stays beside the first line. The label is as tall as a one-line row (36px) and centres its text, so one-line rows look the same as before. */
-.hot-rp-field { display: flex; align-items: flex-start; gap: var(--spacing3); min-height: var(--spacing9); }
-.hot-rp-field__label { display: flex; align-items: center; flex: none; min-height: var(--spacing9); gap: var(--spacing2); width: 110px; color: var(--slateTextSubtle); font: var(--text-body-md-regular); }
+.hot-rp-fields { display: flex; flex-direction: column; gap: var(--spacing1); } /* every row is 32px tall, with 4px between rows */
+/* Top aligned: when a value grows onto more lines, the label stays beside the first line. The label is as tall as a one-line row (32px) and centres its text, so one-line rows look the same as before. */
+.hot-rp-field { display: flex; align-items: flex-start; gap: var(--spacing3); min-height: var(--spacing8); }
+.hot-rp-field__label { display: flex; align-items: center; flex: none; min-height: var(--spacing8); gap: var(--spacing2); width: 110px; color: var(--slateTextSubtle); font: var(--text-body-md-regular); }
 .hot-rp-field__label svg { flex: none; }
 /* A long label stays on one line and ends in "..." (the full text is the tooltip), the same as a long value */
 .hot-rp-field__label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hot-rp-field__value { box-sizing: border-box; display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--spacing2); min-width: 0; min-height: var(--spacing9); padding: var(--spacing2); border-radius: var(--radius6); color: var(--slateTextTitle); font: var(--text-body-md-regular); }
+.hot-rp-field__value { box-sizing: border-box; display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--spacing2); min-width: 0; min-height: var(--spacing8); padding: var(--spacing15); border-radius: var(--radius6); color: var(--slateTextTitle); font: var(--text-body-md-regular); }
 /* A long plain value stays on one line and ends in an ellipsis (the full text is the tooltip). Chips (Tags) still wrap. */
 .hot-rp-field__value:not(:has(.hot-tag)) { flex-wrap: nowrap; }
 .hot-rp-field__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -47,12 +47,12 @@
 }
 .hot-rp-select:is(:hover, :focus-visible, [aria-expanded='true']) .hot-rp-select__chevron { display: inline-flex; }
 
-/* Top section. Its rows are 32px with 4px between them (the sub-sections' rows are 36px with none). */
+/* Top section. Its rows are 32px with 4px between them, like the rows in every other section. */
 .hot-rp-top { display: flex; flex-direction: column; gap: var(--spacing4); padding: var(--spacing5); }
 .hot-rp-top .hot-rp-fields { gap: var(--spacing1); }
-.hot-rp-top .hot-rp-field { min-height: var(--spacing9); }
-/* Every field row in the top section is 36px tall, like the rows in the sections below. The select (Assignee, Status) is 32px and sits centred in it. */
-.hot-rp-top .hot-rp-field__value { min-height: var(--spacing9); padding: var(--spacing15); }
+.hot-rp-top .hot-rp-field { min-height: var(--spacing8); }
+/* The select (Assignee, Status) fills the 32px row. */
+.hot-rp-top .hot-rp-field__value { min-height: var(--spacing8); padding: var(--spacing15); }
 .hot-rp-top .hot-rp-field__value--select { padding: 0; }
 /* The labels up here are short and stay on one line: "Co-assignee" was 1px wider than the old 108px label column and would break after the hyphen. */
 .hot-rp-top .hot-rp-field__label span { white-space: nowrap; }
@@ -142,15 +142,15 @@
 .hot-rp-section__inner { padding: 0 var(--spacing5) var(--spacing4); } /* the padding lives inside, so it slides with the rest */
 @media (prefers-reduced-motion: reduce) { .hot-rp-section__wrap, .hot-rp-section__chevron, .hot-rp-section__icon, .hot-rp-section__grip { transition: none; } }
 
-/* Tags wrap onto more lines instead of being cut off at the panel edge (top fields are otherwise one 36px line) */
+/* Tags wrap onto more lines instead of being cut off at the panel edge (top fields are otherwise one 32px line) */
 .hot-rp-top .hot-rp-field--tags { height: auto; align-items: flex-start; }
-.hot-rp-top .hot-rp-field--tags .hot-rp-field__label { min-height: var(--spacing9); }
+.hot-rp-top .hot-rp-field--tags .hot-rp-field__label { min-height: var(--spacing8); }
 .hot-rp-top .hot-rp-field--tags .hot-rp-field__value { height: auto; flex-wrap: wrap; row-gap: var(--spacing1); padding: var(--spacing15); overflow: visible; }
 /* Tags: the "Add" chip is a plain button around a Tag */
 .hot-rp-tags__add { padding: 0; border: 0; background: transparent; cursor: pointer; }
 
-/* A value row that holds chips (22px tall) is 36px tall, as in Figma. */
-.hot-rp-field__value:has(.hot-tag) { padding-block: var(--spacing15); } /* the 36px min-height keeps single-row chips 36px tall */
+/* A value row that holds chips (22px tall) is 32px tall: the chips sit centred in the 32px minimum (5px above and below); wrapped chips get 4px above and below. */
+.hot-rp-field__value:has(.hot-tag) { padding-block: var(--spacing1); }
 
 /* Activity & Notes (Figma: 88px note area, then days with a divider and a list) */
 .hot-rp-activity { display: flex; flex-direction: column; }
@@ -222,7 +222,7 @@
 .hot-rp-cf-value:hover, .hot-rp-cf-value:focus-visible { background: var(--slateSurfaceSubtle100Hover); outline: none; }
 .hot-rp-cf-value__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hot-rp-cf-value__empty { color: var(--slateTextDisabled); }
-.hot-rp-cf-edit { display: flex; align-items: center; flex: 1; min-width: 0; min-height: var(--spacing9); }
+.hot-rp-cf-edit { display: flex; align-items: center; flex: 1; min-width: 0; min-height: var(--spacing8); }
 
 /* The calendar (react-day-picker), coloured with our tokens */
 .hot-rp-cf-calendar {
