@@ -17,7 +17,7 @@ import type { FieldDef, SectionDef } from './data'
 function Row({ icon, label, children, link }: { icon: IconName; label: string; children?: React.ReactNode; link?: boolean }) {
   return (
     <div className="hot-rp-field">
-      <div className="hot-rp-field__label"><Icon name={icon} size={14} /><span>{label}</span></div>
+      <div className="hot-rp-field__label"><Icon name={icon} size={14} /><span title={label}>{label}</span></div>
       <div className={`hot-rp-field__value${link ? ' hot-rp-field__value--link' : ''}`}>{typeof children === 'string' || typeof children === 'number' || (Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number')) ? <span className="hot-rp-field__text" title={[children].flat().join('')}>{children}</span> : children}</div>
     </div>
   )
@@ -91,8 +91,9 @@ const sampleValues: Record<string, string | number> = Object.assign({}, ...Objec
 function FieldValue({ def }: { def: FieldDef }) {
   const value = sampleValues[def.id]
   if (def.kind === 'avatarText') return <><Avatar initial={String(value ?? '?').charAt(0).toUpperCase()} size="small" style={redAvatar} /><span className="hot-rp-field__text" style={{ marginLeft: 4 }}>{value}</span></>
-  if (value === undefined) return <>Empty</>
-  return <>{value}</>
+  // Always inside the text span, so a long value ends in "..." instead of wrapping (the full text is the tooltip)
+  const text = value === undefined ? 'Empty' : String(value)
+  return <span className="hot-rp-field__text" title={text}>{text}</span>
 }
 
 function SectionRows({ section }: { section: SectionDef }) {

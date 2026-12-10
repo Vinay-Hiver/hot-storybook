@@ -27,7 +27,7 @@ function SelectValue({ icon, label, shown, children, open, onOpenChange, ariaLab
   const id = useId()
   return (
     <div className="hot-rp-field">
-      <div className="hot-rp-field__label"><Icon name={icon} size={14} /><span>{label}</span></div>
+      <div className="hot-rp-field__label"><Icon name={icon} size={14} /><span title={label}>{label}</span></div>
       <div className="hot-rp-field__value hot-rp-field__value--select">
         <button
           ref={ref} type="button" className="hot-rp-select" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={ariaLabel}

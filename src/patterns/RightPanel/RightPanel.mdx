@@ -27,9 +27,13 @@ Drag a sub-section by its handle (the dots that show on the left when you point 
 
 A "Customize widgets" button sits after the last section. Clicking it opens a small list above the button with the name of every section and a checkbox. Only the ticked sections show in the panel, so unticking Account removes it, and ticking it again brings it back in the same place. The list stays exactly where it opened while you tick and untick sections, even though the button moves up when sections are hidden; it only takes a new place the next time you open it. It closes when you click outside it or press Escape. The names can also be dragged into a new order (point at a row and use the handle on its right), and the sections in the panel follow. All sections are ticked at first.
 
+## Rows
+
+A row is an icon and a label on the left and the value on the right. Rows are top aligned: if a value grows onto more lines (tags that wrap), the label stays beside the first line. A label or a value that is too long for its space stays on one line and ends in "..." (the full text shows on hover).
+
 ## Hover
 
-Pointing at a sub-section, open or closed, turns it light grey and shows a drag handle on the left, because the sections can be dragged to a new order from the handle. The closed Account section and the open Contact section below are pinned to show it.
+Pointing at a sub-section, open or closed, turns it light grey and swaps its icon for a drag handle in the same place, because the sections can be dragged to a new order from the handle. The section icon lines up with the icons of the rows below it. The closed Account section and the open Contact section below are pinned to show it.
 
 <Canvas of={PanelStories.HoverState} />
 
